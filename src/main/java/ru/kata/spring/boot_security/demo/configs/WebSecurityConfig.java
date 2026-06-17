@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -35,10 +34,8 @@ public class WebSecurityConfig {
         http
                 .csrf().disable()
                 .authorizeRequests()
-                // Общедоступные страницы и ресурсы
+                // Общедоступные страницы
                 .antMatchers("/", "/login", "/logout", "/index").permitAll()
-                // Фавиконы
-                .antMatchers("/favicon.ico", "/favicon-32x32.png", "/favicon-16x16.png").permitAll()
                 // Страницы для ADMIN (полный доступ)
                 .antMatchers("/admin/**", "/admin/addUser", "/admin/edit/**", "/admin/delete/**").hasRole("ADMIN")
                 // Страница для USER
@@ -55,17 +52,5 @@ public class WebSecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll();
         return http.build();
-    }
-    @Bean
-    public WebSecurityCustomizer webSecurityCustomizer() {
-        return (web) -> web.ignoring().antMatchers(
-                "/static/**",
-                "/css/**",
-                "/js/**",
-                "/images/**",
-                "/favicon.ico",
-                "/favicon-32x32.png",
-                "/favicon-16x16.png"
-        );
     }
 }

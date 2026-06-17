@@ -1,9 +1,9 @@
 package ru.kata.spring.boot_security.demo.dao;
 import ru.kata.spring.boot_security.demo.model.User;
+import org.springframework.stereotype.Repository;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.NoResultException;
-import org.springframework.stereotype.Repository;
 import java.util.List;
 @Repository
 public class UserDaoImpl implements UserDao {
@@ -19,7 +19,7 @@ public class UserDaoImpl implements UserDao {
     }
     @Override
     public void delete(Long id) {
-        User user = findById(id);
+        User user = entityManager.find(User.class, id);
         if (user != null) {
             entityManager.remove(user);
         }
@@ -29,12 +29,23 @@ public class UserDaoImpl implements UserDao {
         return entityManager.find(User.class, id);
     }
     @Override
-    public User findByEmail(String email) {
+    public User findByIdWithRoles(Long id) {
         try {
-        return entityManager.createQuery(
-                        "SELECT u FROM User u WHERE u.email = :email", User.class)
-                .setParameter("email", email)
-                .getSingleResult();
+            return entityManager.createQuery(
+                            "SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.id = :id", User.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
+    @Override
+    public User findByEmailWithRoles(String email) {
+        try {
+            return entityManager.createQuery(
+                            "SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.email = :email", User.class)
+                    .setParameter("email", email)
+                    .getSingleResult();
         } catch (NoResultException e) {
             return null;
         }
@@ -42,6 +53,12 @@ public class UserDaoImpl implements UserDao {
     @Override
     public List<User> findAll() {
         return entityManager.createQuery("SELECT u FROM User u", User.class)
+                .getResultList();
+    }
+    @Override
+    public List<User> findAllWithRoles() {
+        return entityManager.createQuery(
+                        "SELECT DISTINCT u FROM User u LEFT JOIN FETCH u.roles", User.class)
                 .getResultList();
     }
 }

@@ -6,6 +6,8 @@ public interface UserDao {
     void update(User user);
     void delete(Long id);
     User findById(Long id);
-    User findByEmail(String email);
+    User findByIdWithRoles(Long id);
+    User findByEmailWithRoles(String email);
     List<User> findAll();
+    List<User> findAllWithRoles();
 }

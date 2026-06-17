@@ -11,7 +11,6 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
-import javax.persistence.CascadeType;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Objects;
@@ -22,12 +21,15 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String name;
+    @Column(name = "first_name")
+    private String firstName;
+    @Column(name = "last_name")
+    private String lastName;
     @Column(unique = true, nullable = false)
     private String email;
     private String password;
     private int age;
-    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -36,8 +38,15 @@ public class User implements UserDetails {
     private Set<Role> roles = new HashSet<>();
     public User() {
     }
-    public User(String name, String email, String password, int age) {
-        this.name = name;
+    public User(String firstName, String lastName, String email, int age) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.age = age;
+    }
+    public User(String firstName, String lastName, String email, String password, int age) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.age = age;
@@ -48,11 +57,17 @@ public class User implements UserDetails {
     public void setId(Long id) {
         this.id = id;
     }
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
     }
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+    public String getLastName() {
+        return lastName;
+    }
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
     public String getEmail() {
         return email;
@@ -77,6 +92,9 @@ public class User implements UserDetails {
     }
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
+    }
+    public String getFullName() {
+        return firstName + " " + lastName;
     }
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -109,18 +127,20 @@ public class User implements UserDetails {
         User user = (User) o;
         return age == user.age &&
                 Objects.equals(id, user.id) &&
-                Objects.equals(name, user.name) &&
+                Objects.equals(firstName, user.firstName) &&
+                Objects.equals(lastName, user.lastName) &&
                 Objects.equals(email, user.email);
     }
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, email, age);
+        return Objects.hash(id, firstName, lastName, email, age);
     }
     @Override
     public String toString() {
         return "User{" +
                 "id=" + id +
-                ", name='" + name + '\'' +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
                 ", email='" + email + '\'' +
                 ", age=" + age +
                 ", roles=" + roles +

@@ -41,10 +41,11 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        admin = new User("Admin", "admin@example.com", "admin123", 30);
+        // Исправленный конструктор - теперь с firstName, lastName, email, password, age
+        admin = new User("Admin", "Adminov", "admin@example.com", "admin123", 30);
         admin.setId(1L);
 
-        regularUser = new User("User", "user@example.com", "user123", 25);
+        regularUser = new User("User", "Userov", "user@example.com", "user123", 25);
         regularUser.setId(2L);
     }
 
@@ -122,7 +123,9 @@ class UserServiceTest {
         // then
         assertThat(found).isNotNull();
         assertThat(found.getId()).isEqualTo(1L);
-        assertThat(found.getName()).isEqualTo("Admin");
+        // Исправлено: getName() заменён на getFirstName() и getLastName()
+        assertThat(found.getFirstName()).isEqualTo("Admin");
+        assertThat(found.getLastName()).isEqualTo("Adminov");
         assertThat(found.getEmail()).isEqualTo("admin@example.com");
     }
 
@@ -140,7 +143,8 @@ class UserServiceTest {
         // then
         assertThat(found).isNotNull();
         assertThat(found.getEmail()).isEqualTo(email);
-        assertThat(found.getName()).isEqualTo("Admin");
+        // Исправлено: getName() заменён на getFirstName()
+        assertThat(found.getFirstName()).isEqualTo("Admin");
     }
 
     @Test
@@ -170,7 +174,8 @@ class UserServiceTest {
 
         // then
         assertThat(result).hasSize(2);
-        assertThat(result).extracting(User::getName)
+        // Исправлено: User::getName заменён на User::getFirstName
+        assertThat(result).extracting(User::getFirstName)
                 .containsExactly("Admin", "User");
         assertThat(result).extracting(User::getEmail)
                 .containsExactly("admin@example.com", "user@example.com");

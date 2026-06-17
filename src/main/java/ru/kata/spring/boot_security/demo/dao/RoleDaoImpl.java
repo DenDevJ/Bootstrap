@@ -22,7 +22,7 @@ public class RoleDaoImpl implements RoleDao {
     public void delete(Long id) {
         Role role = findById(id);
         if (role != null) {
-            entityManager.remove(role);
+            entityManager.remove(entityManager.contains(role) ? role : entityManager.merge(role));
         }
     }
     @Override
@@ -32,8 +32,7 @@ public class RoleDaoImpl implements RoleDao {
     @Override
     public Role findByName(String name) {
         try {
-            return entityManager.createQuery(
-                            "SELECT r FROM Role r WHERE r.name = :name", Role.class)
+            return entityManager.createQuery("SELECT r FROM Role r WHERE r.name = :name", Role.class)
                     .setParameter("name", name)
                     .getSingleResult();
         } catch (NoResultException e) {
@@ -47,6 +46,9 @@ public class RoleDaoImpl implements RoleDao {
     }
     @Override
     public Set<Role> findAllByIds(Set<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Set.of();
+        }
         return Set.copyOf(entityManager.createQuery(
                         "SELECT r FROM Role r WHERE r.id IN :ids", Role.class)
                 .setParameter("ids", ids)
