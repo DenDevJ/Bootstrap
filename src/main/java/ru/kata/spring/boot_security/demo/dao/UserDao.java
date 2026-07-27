@@ -10,4 +10,6 @@ public interface UserDao {
     User findByEmailWithRoles(String email);
     List<User> findAll();
     List<User> findAllWithRoles();
+    boolean existsById(Long id);
+    boolean existsByEmail(String email);
 }

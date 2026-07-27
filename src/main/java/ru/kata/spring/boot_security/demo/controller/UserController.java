@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.servlet.ModelAndView;
 import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.UserService;
+
 @Controller
 public class UserController {
     private final UserService userService;
@@ -18,13 +19,13 @@ public class UserController {
         String email = authentication.getName();
         User user = userService.findByEmail(email);
         ModelAndView mav = new ModelAndView("user");
-        mav.addObject("user", user);
-        // Добавляем роль текущего пользователя для переключателя
-        if (user != null && !user.getRoles().isEmpty()) {
-            String currentRole = user.getRoles().iterator().next().getName();
-            mav.addObject("currentUserRole", currentRole.replace("ROLE_", ""));
-        } else {
-            mav.addObject("currentUserRole", "USER");
+        if (user != null) {
+            mav.addObject("userEmail", user.getEmail());
+            String roles = user.getRoles().stream()
+                    .map(role -> role.getName().replace("ROLE_", ""))
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("Нет ролей");
+            mav.addObject("userRoles", roles);
         }
         return mav;
     }
